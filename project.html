@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Code Learning Assistant</title>
+
+    <!-- PyScript -->
+    <link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+    <script defer src="https://pyscript.net/latest/pyscript.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>👩‍💻 AI Code Learning & Debugging Assistant</h1>
+        <p class="subtitle">Write Python code, run it, and get instant feedback</p>
+
+        <!-- Code input area -->
+        <textarea id="code-area" placeholder="Write your Python code here...">print("Hello AI")</textarea>
+        <button onclick="runPythonCode()">▶ Run Code</button>
+
+        <!-- Results -->
+        <div class="output-box">
+            <h2>Output:</h2>
+            <pre id="output"></pre>
+        </div>
+        <div class="output-box">
+            <h2>Error / Explanation:</h2>
+            <pre id="error"></pre>
+        </div>
+    </div>
+
+    <!-- Python Logic -->
+    <py-script>
+        import sys, traceback, io
+
+        def run_code(user_code):
+        output, error = "", ""
+        try:
+        buffer = io.StringIO()
+        sys.stdout = buffer
+        exec(user_code, {})
+        output = buffer.getvalue().strip() or "✅ Code executed successfully (no output)."
+        except Exception as e:
+        error = f"❌ {type(e)._name_}: {str(e)}\n"
+        tb = traceback.format_exc()
+        if "SyntaxError" in tb:
+        error += "Hint: Check colons, parentheses, or indentation."
+        elif "NameError" in tb:
+        error += "Hint: Did you forget to define a variable or function?"
+        elif "TypeError" in tb:
+        error += "Hint: You may be mixing incompatible data types."
+        elif "ZeroDivisionError" in tb:
+        error += "Hint: Division by zero is not allowed."
+        else:
+        error += "Hint: Review your code carefully."
+        finally:
+        sys.stdout = sys._stdout_
+        return output, error
+    </py-script>
+
+    <!-- JS to connect button -->
+    <script>
+        async function runPythonCode() {
+            let code = document.getElementById("code-area").value;
+            let [output, error] = await pyscript.runtime.globals.get("run_code")(code);
+            document.getElementById("output").innerText = output;
+            document.getElementById("error").innerText = error;
+        }
+    </script>
+</body>
+
+</html>
